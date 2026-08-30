@@ -1,0 +1,26 @@
+# ملف نشر Render — يُنشئ خدمة ويب واحدة تقدّم الواجهة والخادم معًا عبر رابط دائم.
+# خطوات الاستخدام:
+#   1) ارفع المشروع إلى GitHub.
+#   2) في Render: New > Web Service > اختر المستودع > اختر "Use render.yaml".
+#   3) في Environment أضف: SETUP_USERNAME و SETUP_PASSWORD (كلمة قوية 8+ أحرف وأرقام).
+#   4) انشر. الرابط الدائم سيكون https://quran-school.onrender.com
+services:
+  - type: web
+    name: quran-school
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: |
+      npm install
+      npm run build
+      cd server && npm install
+    startCommand: >-
+      node --experimental-sqlite server/scripts/setup-production.js &&
+      node --experimental-sqlite server/src/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+    healthCheckPath: /api/health

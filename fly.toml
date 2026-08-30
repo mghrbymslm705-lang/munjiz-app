@@ -1,0 +1,36 @@
+# إعداد نشر Fly.io — مجاني مع قرص دائم (البيانات لا تُمسح عند إعادة التشغيل).
+app = "quran-school"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  # ملف القاعدة على القرص الدائم المُركّب عند /data
+  DATABASE_PATH = "/data/school.production.db"
+  PORT = "3000"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+[mounts]
+  source = "quran_school_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  cpus = 1
+  memory = "256mb"
